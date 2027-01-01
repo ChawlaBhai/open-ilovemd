@@ -242,8 +242,8 @@ export function autoCleanMarkdown(text: string, docTitle: string = "document"): 
 
   // 1. Remove inline HTML tags and noise
   clean = clean
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<script[\s\S]*?<\/script[^>]*>/gi, "")
+    .replace(/<style[\s\S]*?<\/style[^>]*>/gi, "")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/[\u200B-\u200D\uFEFF]/g, "")

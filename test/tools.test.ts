@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import dns from "node:dns";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { mock, test } from "node:test";
+import { marked, type Tokens } from "marked";
+import { cell } from "../lib/converters/pdfPage.ts";
 import { readHandoff } from "../lib/studioMessages.ts";
 import { planMove, readOldDocs } from "../lib/studioStore.ts";
 import { fits, mdNames } from "../lib/files.ts";
 import { detectSensitiveData, redactSensitiveData } from "../lib/redactor.ts";
 import { readTranscript, transcriptMarkdown, videoId } from "../lib/transcript.ts";
-import { publicUrl } from "../lib/safeUrl.ts";
+import { openPublic, publicUrl } from "../lib/safeUrl.ts";
 
 test("a ZIP keeps every file", () => {
   assert.deepEqual(mdNames(["a.pdf", "a.docx", "b.csv", "A.pdf", "a (pdf).txt"]), ["a (pdf).md", "a (docx).md", "b.md", "A (pdf) 2.md", "a (pdf) 3.md"]);
@@ -30,8 +35,27 @@ test("transcripts from the panel, srt and vtt", () => {
   for (const u of ["https://youtu.be/jNQXAC9IVRw?t=3", "https://www.youtube.com/watch?app=x&v=jNQXAC9IVRw", "https://m.youtube.com/shorts/jNQXAC9IVRw"]) assert.equal(videoId(u), "jNQXAC9IVRw"); assert.equal(videoId("https://example.com/watch?v=jNQXAC9IVRw"), null);
 });
 test("the server opens public pages only", async () => {
-  for (const u of ["http://127.0.0.1/", "http://169.254.169.254/latest", "http://10.0.0.2", "http://[::1]/", "http://localhost/", "file:///etc/passwd", "http://2130706433/", "http://a:b@example.com/", "http://example.com:8080/", "http://[::ffff:7f00:1]/", "nonsense"]) assert.equal(await publicUrl(u), null, u);
+  for (const u of ["http://127.0.0.1/", "http://169.254.169.254/latest", "http://10.0.0.2", "http://[::1]/", "http://localhost/", "file:///etc/passwd", "http://2130706433/", "http://a:b@example.com/", "http://example.com:8080/", "http://[::ffff:7f00:1]/", "http://[fec0::1]/", "http://[2002:7f00:1::]/", "nonsense"]) assert.equal(await publicUrl(u), null, u);
   assert.ok(await publicUrl("https://1.1.1.1/"));
+});
+test("a name that turns private after the check is not opened", async () => {
+  let asked = 0; const inside = http.createServer((_, answer) => { asked++; answer.end("secret"); }); await new Promise<void>((done) => inside.listen(0, "127.0.0.1", done));
+  const url = new URL(`http://rebind.example:${(inside.address() as AddressInfo).port}/`);
+  // the name server gives a public address for the check, and our own machine for the connection
+  const check = mock.method(dns.promises, "lookup", async () => [{ address: "93.184.216.34", family: 4 }]);
+  const connect = mock.method(dns, "lookup", (_: string, options: dns.LookupAllOptions, done: (e: null, a: dns.LookupAddress[]) => void) => done(null, [{ address: "127.0.0.1", family: 4 }]));
+  try {
+    assert.ok(await publicUrl("http://rebind.example/"));
+    await assert.rejects(openPublic(url, {}, AbortSignal.timeout(3000)), { code: "EPRIVATE" });
+    assert.equal(asked, 0); assert.equal(connect.mock.callCount(), 1);
+  } finally { check.mock.restore(); connect.mock.restore(); inside.close(); }
+});
+test("a long link is read quickly", () => { const start = performance.now(); assert.equal(videoId("youtube.com/watch?a".repeat(50_000)), null); assert.ok(performance.now() - start < 500); });
+test("a pipe or a backslash in a cell does not start a new column", () => {
+  for (const text of ["a|b", "a\\|b", "C:\\logs\\|x", "||"]) {
+    const [table] = marked.lexer(`| ${cell(text)} | end |\n| --- | --- |\n| ${cell(text)} | end |\n`) as Tokens.Table[];
+    assert.deepEqual([table.header.length, table.rows[0][1].text], [2, "end"], text);
+  }
 });
 test("only our own page and the extension inside it can hand text to Studio", () => {
   const self = { location: { origin: "https://site.example" } }, other = {} as Window;

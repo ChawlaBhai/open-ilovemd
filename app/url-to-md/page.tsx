@@ -28,7 +28,7 @@ export default function UrlToMdPage() {
     const metaDescription = doc.querySelector('meta[name="description"]')?.getAttribute("content") || "";
 
     const getAuthor = () => {
-      if (url.includes("wikipedia.org")) return "Contributors to Wikimedia projects";
+      if (/(^|\.)wikipedia\.org$/.test(new URL(url).hostname)) return "Contributors to Wikimedia projects";
       const metaAuthor = doc.querySelector('meta[name="author"], meta[property="article:author"]')?.getAttribute("content");
       if (metaAuthor) return metaAuthor.trim();
       const byline = doc.querySelector('.byline, .author, [rel="author"]')?.textContent;
@@ -46,7 +46,7 @@ export default function UrlToMdPage() {
       }
       const footerInfo = doc.getElementById("footer-info-lastmod")?.textContent;
       if (footerInfo) {
-        const match = footerInfo.match(/on\s+([0-9\s\w,]+)(?:\s+at|\.)/i);
+        const match = footerInfo.match(/on\s+([\w\s,]+)(?:\s+at|\.)/i);
         if (match && match[1]) {
           const d = new Date(match[1]);
           if (!isNaN(d.getTime())) {

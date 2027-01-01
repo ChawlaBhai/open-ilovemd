@@ -45,4 +45,11 @@ export function transcriptMarkdown(lines: TranscriptLine[], about: { title: stri
   return md.replace(/\n{3,}/g, "\n\n") + "\n";
 }
 
-export const videoId = (url: string) => /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/.exec(url)?.[1] ?? null;
+/** The id of the video in a YouTube link, or null. */
+export function videoId(link: string): string | null {
+  const address = `https://${/youtu(?:\.be|be\.com)\/\S+/.exec(link)?.[0]}`;
+  if (!URL.canParse(address)) return null;
+  const { hostname, pathname, searchParams } = new URL(address);
+  const id = pathname === "/watch" ? searchParams.get("v") : (hostname === "youtu.be" ? /^\/([^/]+)/ : /^\/(?:embed|shorts|live|v)\/([^/]+)/).exec(pathname)?.[1];
+  return /^[\w-]{11}/.exec(id ?? "")?.[0] ?? null;
+}

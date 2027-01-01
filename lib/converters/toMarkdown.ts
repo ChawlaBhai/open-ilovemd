@@ -2,7 +2,7 @@ import TurndownService from "turndown";
 import * as XLSX from "xlsx";
 import Papa from "papaparse";
 import mammoth from "mammoth";
-import { pageToMarkdown, piecesOf } from "./pdfPage";
+import { cell, pageToMarkdown, piecesOf } from "./pdfPage";
 import { inExtension, ownFile } from "./ownFile";
 import { readPicture } from "./ocr";
 
@@ -28,9 +28,7 @@ export function createTurndownService(): TurndownService {
       let md = "\n\n";
       rows.forEach((row, rowIndex) => {
         const cells = Array.from(row.querySelectorAll("th, td"));
-        const cellTexts = cells.map((c) =>
-          (c.textContent || "").replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|").trim()
-        );
+        const cellTexts = cells.map((c) => cell(c.textContent || ""));
 
         if (cellTexts.length === 0) return;
 
@@ -47,7 +45,7 @@ export function createTurndownService(): TurndownService {
 
   turndown.addRule("stripUnwanted", {
     filter: function (node) {
-      return ["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "SVG"].includes(node.nodeName);
+      return ["SCRIPT", "STYLE", "NOSCRIPT", "IFRAME", "SVG"].includes(node.nodeName.toUpperCase());
     },
     replacement: function () {
       return "";
@@ -271,14 +269,14 @@ export async function convertCsvToMarkdown(file: File | string): Promise<string>
   const rows = parsed.data.filter((r) => r.some((cell) => cell && cell.trim().length > 0));
   if (rows.length === 0) return "<!-- Empty CSV Data -->";
 
-  const header = rows[0].map((h) => h.replace(/\|/g, "\\|").trim() || "Column");
+  const header = rows[0].map((h) => cell(h) || "Column");
   const body = rows.slice(1);
 
   let mdTable = `| ${header.join(" | ")} |\n`;
   mdTable += `| ${header.map(() => "---").join(" | ")} |\n`;
 
   body.forEach((row) => {
-    const padded = header.map((_, i) => (row[i] ? row[i].replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|").trim() : ""));
+    const padded = header.map((_, i) => cell(row[i] || ""));
     mdTable += `| ${padded.join(" | ")} |\n`;
   });
 
@@ -309,14 +307,14 @@ export async function convertExcelToMarkdown(file: File): Promise<string> {
       if (parsed.data && parsed.data.length > 0) {
         const rows = parsed.data.filter((r) => r.some((c) => c && c.trim().length > 0));
         if (rows.length > 0) {
-          const header = rows[0].map((h) => h.replace(/\|/g, "\\|").trim() || "Header");
+          const header = rows[0].map((h) => cell(h) || "Header");
           const body = rows.slice(1);
 
           fullMarkdown += `| ${header.join(" | ")} |\n`;
           fullMarkdown += `| ${header.map(() => "---").join(" | ")} |\n`;
 
           body.forEach((row) => {
-            const padded = header.map((_, i) => (row[i] ? row[i].replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|").trim() : ""));
+            const padded = header.map((_, i) => cell(row[i] || ""));
             fullMarkdown += `| ${padded.join(" | ")} |\n`;
           });
           fullMarkdown += "\n\n";
@@ -343,11 +341,11 @@ export async function convertJsonToMarkdown(file: File | string): Promise<string
   if (Array.isArray(obj) && obj.length > 0 && typeof obj[0] === "object" && obj[0] !== null) {
     const keys = Array.from(new Set(obj.flatMap((item) => (typeof item === "object" && item !== null ? Object.keys(item) : []))));
     if (keys.length > 0) {
-      let mdTable = `| ${keys.join(" | ")} |\n`;
+      let mdTable = `| ${keys.map(cell).join(" | ")} |\n`;
       mdTable += `| ${keys.map(() => "---").join(" | ")} |\n`;
 
       obj.forEach((item) => {
-        const row = keys.map((k) => (item && item[k] !== undefined ? String(item[k]).replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|") : ""));
+        const row = keys.map((k) => (item && item[k] !== undefined ? cell(String(item[k])) : ""));
         mdTable += `| ${row.join(" | ")} |\n`;
       });
 
@@ -373,11 +371,7 @@ export async function convertXmlToMarkdown(file: File | string): Promise<string>
  * HTML to Markdown Conversion Engine
  */
 export async function convertHtmlToMarkdown(file: File | string): Promise<string> {
-  let htmlContent = typeof file === "string" ? file : await file.text();
-
-  htmlContent = htmlContent.replace(/<script[\s\S]*?<\/script>/gi, "")
-                           .replace(/<style[\s\S]*?<\/style>/gi, "")
-                           .replace(/<svg[\s\S]*?<\/svg>/gi, "");
+  const htmlContent = typeof file === "string" ? file : await file.text();
 
   const turndown = createTurndownService();
   const md = turndown.turndown(htmlContent);

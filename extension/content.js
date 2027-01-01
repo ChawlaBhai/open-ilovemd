@@ -6,7 +6,7 @@
     const metaDescription = document.querySelector('meta[name="description"]')?.getAttribute("content") || "";
 
     const getAuthor = () => {
-      if (window.location.hostname.includes("wikipedia.org")) return "Contributors to Wikimedia projects";
+      if (/(^|\.)wikipedia\.org$/.test(window.location.hostname)) return "Contributors to Wikimedia projects";
       const metaAuthor = document.querySelector('meta[name="author"], meta[property="article:author"]')?.getAttribute("content");
       if (metaAuthor) return metaAuthor.trim();
       const byline = document.querySelector('.byline, .author, [rel="author"]')?.innerText;
@@ -24,7 +24,7 @@
       }
       const footerInfo = document.getElementById("footer-info-lastmod")?.innerText;
       if (footerInfo) {
-        const match = footerInfo.match(/on\s+([0-9\s\w,]+)(?:\s+at|\.)/i);
+        const match = footerInfo.match(/on\s+([\w\s,]+)(?:\s+at|\.)/i);
         if (match && match[1]) {
           const d = new Date(match[1]);
           if (!isNaN(d.getTime())) {
@@ -92,7 +92,7 @@
     };
   }
 
-  if (window.location.host.includes("youtube.com") && window.location.pathname.startsWith("/watch")) {
+  if (/(^|\.)youtube\.com$/.test(window.location.hostname) && window.location.pathname.startsWith("/watch")) {
     return {
       type: "youtube",
       url: window.location.href,

@@ -36,7 +36,7 @@ XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Day", "Cups"], ["M
 writeFileSync(file("week.xlsx"), XLSX.write(book, { type: "buffer", bookType: "xlsx" }));
 writeFileSync(file("week.csv"), "Day,Cups\nMonday,240\n");
 writeFileSync(file("stall.json"), JSON.stringify([{ item: "Biscuit", price: 5 }]));
-writeFileSync(file("page.html"), "<h1>Opening hours</h1><p>From <b>six</b> in the morning.</p><script>document.title='ran'</script>");
+writeFileSync(file("page.html"), "<h1>Opening hours</h1><p>From <b>six</b> in the morning.</p><script>document.title='ran'</script ><svg><text>drawing</text></svg><style>p{color:red}</style ><img src=x onerror=\"document.title='ran'\"><p>Closed on Mondays.</p>");
 writeFileSync(file("talk.srt"), "1\n00:00:01,000 --> 00:00:03,000\nFirst boil the water\n");
 
 // ---- the site ----
@@ -80,7 +80,7 @@ await check("Word", async () => { await open("/docx-to-md"); await choose("notes
 await check("Excel", async () => { await open("/excel-to-md"); await choose("week.xlsx"); await holds("| Monday | 240 |"); });
 await check("CSV", async () => { await open("/excel-to-md"); await choose("week.csv"); await holds("| Monday | 240 |"); });
 await check("JSON", async () => { await open("/json-to-md"); await choose("stall.json"); await holds("Biscuit"); });
-await check("HTML", async () => { await open("/html-to-md"); await choose("page.html"); await holds("From **six** in the morning."); assert.notEqual(await page.title(), "ran"); });
+await check("HTML", async () => { await open("/html-to-md"); await choose("page.html"); await holds("From **six** in the morning."); await holds("Closed on Mondays."); const text = await page.locator('textarea').evaluateAll((all) => all.map((t) => t.value).join()); assert.doesNotMatch(text, /document\.title|drawing|color:red/); assert.notEqual(await page.title(), "ran"); });
 await check("picture, read by OCR", async () => { await open("/image-to-md"); await choose("sign.png"); await holds("Closed on Sunday"); });
 await check("YouTube transcript", async () => { await open("/youtube-to-md"); await choose("talk.srt"); await holds("First boil the water"); });
 await check("home page", async () => { await open("/"); await choose("notes.docx"); await holds("# Kettle notes"); });

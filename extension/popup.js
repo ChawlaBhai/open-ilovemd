@@ -190,8 +190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       url.startsWith("edge://") ||
       url.startsWith("about:") ||
       url.startsWith("view-source:") ||
-      url.includes("chromewebstore.google.com") ||
-      url.includes("chrome.google.com/webstore")
+      /^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore)(\/|$)/.test(url)
     );
   }
 
@@ -225,7 +224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           const metaDesc = document.querySelector('meta[name="description"]')?.getAttribute("content") || "";
 
           const getAuthor = () => {
-            if (window.location.hostname.includes("wikipedia.org")) return "Contributors to Wikimedia projects";
+            if (/(^|\.)wikipedia\.org$/.test(window.location.hostname)) return "Contributors to Wikimedia projects";
             const metaAuthor = document.querySelector('meta[name="author"], meta[property="article:author"]')?.getAttribute("content");
             if (metaAuthor) return metaAuthor.trim();
             const byline = document.querySelector('.byline, .author, [rel="author"]')?.innerText;
@@ -243,7 +242,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             const footerInfo = document.getElementById("footer-info-lastmod")?.innerText;
             if (footerInfo) {
-              const match = footerInfo.match(/on\s+([0-9\s\w,]+)(?:\s+at|\.)/i);
+              const match = footerInfo.match(/on\s+([\w\s,]+)(?:\s+at|\.)/i);
               if (match && match[1]) {
                 const d = new Date(match[1]);
                 if (!isNaN(d.getTime())) {
@@ -358,8 +357,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // 1. Remove raw HTML noise
       text = text
-        .replace(/<script[\s\S]*?<\/script>/gi, "")
-        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<script[\s\S]*?<\/script[^>]*>/gi, "")
+        .replace(/<style[\s\S]*?<\/style[^>]*>/gi, "")
         .replace(/<[^>]+>/g, "")
         .replace(/&nbsp;/gi, " ")
         .replace(/[\u200B-\u200D\uFEFF]/g, "")

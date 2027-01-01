@@ -146,6 +146,9 @@ function tableAt(lines: Line[], at: number): { count: number; columns: Column[];
   return out.length > 1 ? { count: end - at + 1, columns, rows: out } : null;
 }
 
+/** Text inside a Markdown table: on one line, and a | in it does not start a new column. Backslashes before it are doubled, or they would undo its own. */
+export const cell = (text: string) => text.replace(/\s+/g, " ").replace(/(\\*)\|/g, "$1$1\\|").trim();
+
 export function pageToMarkdown(pieces: PdfPiece[]): string {
   if (!pieces.length) return "";
   const usual = middle(pieces.map((p) => p.fontSize)) || 12;
@@ -157,7 +160,7 @@ export function pageToMarkdown(pieces: PdfPiece[]): string {
     for (let i = 0; i < lines.length; i++) {
       const table = tableAt(lines, i);
       if (table) {
-        const row = (cells: string[]) => `| ${cells.map((c) => c.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim()).join(" | ")} |\n`;
+        const row = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |\n`;
         md = `${md.trimEnd()}\n\n${row(table.rows[0])}${row(table.rows[0].map(() => "---"))}${table.rows.slice(1).map(row).join("")}\n`;
         i += table.count - 1;
         prevY = null;
