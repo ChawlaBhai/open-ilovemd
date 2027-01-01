@@ -1,0 +1,19 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+npm-debug.log*
+
+# copied out of node_modules by scripts/copy-engines.mjs
+/public/pdfjs/
+/public/tesseract/
+
+# made by scripts/build-extension.mjs
+/dist/
+/public/extension/
+
+# made by npm run test:browser
+/.test-out/

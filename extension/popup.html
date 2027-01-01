@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILoveMD Extension</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, 
+    :root {
+      --bg-main: #f4f4f5;
+      --bg-card: #ffffff;
+      --fg-main: #000000;
+      --fg-muted: #71717a;
+      --border-color: var(--fg-main);
+      --bg-dark: #000000;
+      --fg-light: #ffffff;
+      --btn-hover: #e4e4e7;
+    }
+    body.dark-mode {
+      --bg-main: #09090b;
+      --bg-card: #121215;
+      --fg-main: #ffffff;
+      --fg-muted: #a1a1aa;
+      --border-color: #52525b;
+      --bg-dark: #27272a;
+      --fg-light: #ffffff;
+      --btn-hover: #27272a;
+    }
+
+    body {
+      width: 420px;
+      height: 560px;
+      background-color: var(--bg-main);
+      color: var(--fg-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-size: 12px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border: 2px solid var(--border-color);
+    }
+    .header {
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border-color);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-dark);
+      color: var(--fg-light);
+      padding: 4px 8px;
+      font-family: monospace;
+      font-weight: 900;
+      font-size: 13px;
+      border: 1px solid var(--border-color);
+    }
+
+    @keyframes pixelHeartFill {
+      0% { transform: scaleY(0); }
+      50% { transform: scaleY(1); }
+      100% { transform: scaleY(0); }
+    }
+
+    .pixel-heart-fill {
+      animation: pixelHeartFill 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform-origin: bottom;
+    }
+
+    .counter-badge {
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 2px 6px;
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+    }
+
+    /* Tab Switcher Bar */
+    .tab-bar {
+      background-color: var(--btn-hover);
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 6px;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 11px;
+      text-transform: uppercase;
+      background-color: var(--bg-card);
+      color: var(--fg-main);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background-color: var(--bg-dark);
+      color: var(--fg-light);
+    }
+
+    .hero-btn {
+      width: 100%;
+      background-color: var(--bg-dark);
+      color: var(--fg-light);
+      border: 2px solid var(--border-color);
+      padding: 10px;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 11px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .hero-btn:hover { background-color: var(--btn-hover); }
+    
+    .token-bar {
+      background-color: var(--bg-dark);
+      color: var(--fg-light);
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .token-pill {
+      background-color: var(--btn-hover);
+      color: #34d399;
+      padding: 2px 6px;
+      font-weight: bold;
+      border: 1px solid #3f3f46;
+    }
+    
+    .toolbar {
+      background-color: var(--bg-main);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .btn-sm {
+      background-color: var(--bg-card);
+      color: var(--fg-main);
+      border: 1px solid var(--border-color);
+      padding: 4px 6px;
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background-color: var(--btn-hover); }
+    .btn-primary-sm {
+      background-color: var(--bg-dark);
+      color: var(--fg-light);
+    }
+    .btn-primary-sm:hover { background-color: var(--btn-hover); }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-card);
+      padding: 8px;
+    }
+    textarea {
+      width: 100%;
+      height: 275px;
+      background-color: var(--bg-card);
+      color: var(--fg-main);
+      border: 1px solid var(--border-color);
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    /* Tab 2 Dropzone Styling */
+    .dropzone-box {
+      border: 2px dashed var(--border-color);
+      background-color: var(--bg-card);
+      padding: 24px;
+      text-align: center;
+      margin: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .dropzone-box:hover { background-color: var(--bg-main); }
+    .dropzone-title {
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 13px;
+      color: var(--fg-main);
+      margin-bottom: 4px;
+    }
+    .dropzone-sub {
+      font-size: 10px;
+      color: #71717a;
+      font-family: monospace;
+    }
+
+    .toast {
+      display: none;
+      background-color: var(--bg-dark);
+      color: #34d399;
+      padding: 4px 8px;
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: bold;
+      border: 1px solid #ffffff;
+      position: absolute;
+      top: 50px;
+      right: 12px;
+      z-index: 50;
+    }
+
+    .footer {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: monospace;
+      font-size: 10px;
+      color: #71717a;
+    }
+    .footer a { color: var(--fg-main); font-weight: bold; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  
+    .btn-auto-clean {
+      background-color: #fef08a;
+      border-color: var(--border-color);
+      color: #000000;
+    }
+    body.dark-mode .btn-auto-clean {
+      background-color: #713f12;
+      color: #fef08a;
+    }
+    
+    .btn-redact {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    body.dark-mode .btn-redact {
+      background-color: #450a0a;
+      color: #fca5a5;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-badge">
+        <span>I</span>
+        <span style="color:var(--fg-light)">♥</span>
+        <span>MD</span>
+      </div>
+      <button id="theme-toggle" class="btn-sm" style="padding: 2px 4px; border:none; background:transparent; font-size:14px; margin-right:4px; cursor:pointer;"></button>
+      <div class="counter-badge">
+        LOCAL
+      </div>
+    </div>
+
+    <!-- Dual Tab Switcher -->
+    <div class="tab-bar">
+      <button id="nav-tab-webpage" class="tab-btn active">🌐 Webpage → MD</button>
+      <button id="nav-tab-file" class="tab-btn">⚡ Quick File Convert</button>
+    </div>
+
+    <!-- View Container 1: Webpage to MD (Default) -->
+    <div id="view-webpage" style="display: flex; flex-direction: column; flex: 1;">
+      <div style="padding: 8px;">
+        <button id="convert-page-btn" class="hero-btn">
+          ⚡ Convert Active Page to Markdown
+        </button>
+      </div>
+
+      <div class="token-bar">
+        <div>Tokens: <span id="token-gpt" class="token-pill">about 0</span></div>
+        <div>Words: <strong id="word-count">0</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex; gap:4px;">
+          <button id="btn-auto-clean" class="btn-sm btn-auto-clean" title="Auto-clean noise, normalize headings, & inject frontmatter">⚡ Auto-Clean</button>
+          <button id="btn-redact" class="btn-sm btn-redact" title="Hide emails, phone numbers, tax IDs and card numbers">🛡️ Redact Data</button>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button id="copy-btn" class="btn-sm btn-primary-sm">Copy MD</button>
+          <button id="download-btn" class="btn-sm">Download</button>
+        </div>
+      </div>
+
+      <div class="editor-box" style="flex: 1; display: flex; flex-direction: column;">
+        <textarea id="md-textarea" placeholder="Click 'Convert Active Page to Markdown' above or paste text here..." style="flex: 1; min-height: 250px;"></textarea>
+      </div>
+
+      <div style="padding: 8px 12px; display: flex; gap: 8px; background-color: var(--bg-main); border-top: 1px solid var(--border-color);">
+        <button id="btn-clear-output" class="btn-sm" style="flex: 1; padding: 6px; text-transform: uppercase;">Clear Output</button>
+        <button id="btn-open-studio" class="btn-sm btn-primary-sm" style="flex: 1; padding: 6px; text-transform: uppercase; font-weight: bold;">Open in Studio</button>
+      </div>
+    </div>
+
+    <!-- View Container 2: Quick File Convert -->
+    <div id="view-file" style="display: none; flex-direction: column; flex: 1;">
+      <div id="file-dropzone" class="dropzone-box">
+        <div class="dropzone-title">📁 Click or Drag & Drop File Here</div>
+        <div class="dropzone-sub">Supports PDF, DOCX, XLSX, CSV, JSON, XML, HTML, Images</div>
+        <input type="file" id="file-input" style="display: none;" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.json,.xml,.html,.png,.jpg,.jpeg,.txt,.md">
+      </div>
+
+      <div style="padding: 0 12px 6px 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 11px;">
+        <span id="file-status-text" style="font-weight: bold; color: #047857;">No file yet</span>
+        <button id="btn-download-file-md" class="btn-sm btn-primary-sm" style="display: none;">Download .MD</button>
+      </div>
+
+      <div class="editor-box">
+        <textarea id="file-md-textarea" placeholder="Converted file Markdown will appear here..."></textarea>
+      </div>
+    </div>
+
+    <!-- Toast Alert -->
+    <div id="toast" class="toast">✓ Action Completed</div>
+
+    <!-- Footer -->
+    <div class="footer" style="flex-direction: column; gap: 4px; padding: 6px 12px; align-items: stretch;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>Files are read on this device</div>
+        <a id="open-site" href="#" target="_blank">Open the site ↗</a>
+      </div>
+      <div style="font-size: 9px; color: #71717a; border-top: 1px dashed #d4d4d8; padding-top: 4px; margin-top: 2px; text-align: center;">
+        Shortcut: <strong>Alt+Shift+M</strong> (Mac: <strong>Option+Shift+M</strong>)
+      </div>
+    </div>
+  </div>
+
+  <!-- Bundled Web Application Engine -->
+  <script src="config.js"></script>
+  <script type="module" src="converters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

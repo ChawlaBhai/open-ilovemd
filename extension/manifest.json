@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "ILoveMD: web page to Markdown",
+  "version": "1.0.0",
+  "description": "Turns the page you are reading, a selection or a local file into Markdown, in your browser.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://localhost/online-md-editor*"
+      ],
+      "js": [
+        "content-bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "commands": {
+    "convert_page": {
+      "suggested_key": {
+        "default": "Alt+Shift+M",
+        "mac": "Option+Shift+M"
+      },
+      "description": "Turn the page into Markdown and open it in Studio"
+    }
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Web page to Markdown",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

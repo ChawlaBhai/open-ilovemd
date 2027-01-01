@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-space: "Space Grotesk Variable", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --font-playfair: "Playfair Display Variable", Georgia, serif;
+  --bg-main: #f8f8f9;
+  --bg-card: #ffffff;
+  --fg-main: #09090b;
+  --fg-muted: #18181b;
+  --border-color: #000000;
+  --border-subtle: #e4e4e7;
+  --bg-code: #e4e4e7;
+}
+
+.dark {
+  --bg-main: #09090b;
+  --bg-card: #121215;
+  --fg-main: #ffffff;
+  --fg-muted: #e4e4e7;
+  --border-color: #52525b;
+  --border-subtle: #27272a;
+  --bg-code: #27272a;
+}
+
+body {
+  font-family: var(--font-space), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial Serif Font */
+.font-serif-editorial {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+  border-left: 1px solid #e4e4e7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #18181b;
+}
+
+/* Rendered Markdown Prose Styling */
+.prose-brutalist { color: var(--fg-main); }
+
+.prose-brutalist h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.25rem;
+  color: var(--fg-main);
+}
+
+.prose-brutalist h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.2rem;
+  color: var(--fg-main);
+}
+
+.prose-brutalist h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--fg-main);
+}
+
+.prose-brutalist p {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+
+.prose-brutalist ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--fg-muted);
+}
+
+.prose-brutalist ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--fg-muted);
+}
+
+.prose-brutalist blockquote {
+  border-left: 4px solid var(--border-color);
+  padding-left: 1rem;
+  font-style: italic;
+  margin: 1rem 0;
+  background: var(--bg-main);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  color: var(--fg-main);
+}
+
+.prose-brutalist table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.prose-brutalist th {
+  background-color: var(--bg-card);
+  color: var(--fg-main);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+}
+
+.prose-brutalist td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-main);
+}
+
+.prose-brutalist tr:nth-child(even) {
+  background-color: var(--bg-card);
+}
+
+.prose-brutalist pre {
+  background-color: var(--bg-card);
+  color: var(--fg-main);
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+  margin: 1rem 0;
+}
+
+.prose-brutalist code {
+  background-color: var(--bg-code);
+  color: var(--fg-main);
+  padding: 0.15rem 0.35rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85em;
+  border: 1px solid var(--border-subtle);
+}
+
+.prose-brutalist pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+  border: none;
+}
+
+/* Pixelated Heart Fill Animation (Bottom to Top) */
+@keyframes pixelHeartFill {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+.animate-pixel-heart-fill {
+  animation: pixelHeartFill 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: bottom;
+}
